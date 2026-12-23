@@ -1,0 +1,152 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "bharath-registry",
+  "homepage": "https://shadcn-registry-omega.vercel.app",
+  "items": [
+    {
+      "name": "image-editor",
+      "type": "registry:block",
+      "title": "Image Editor",
+      "description": "Reusable crop, aspect ratio (including custom W:H), rotate, flip, paste, and drop image editor with standalone and dialog modes.",
+      "dependencies": [
+        "lucide-react",
+        "sonner"
+      ],
+      "registryDependencies": [
+        "badge",
+        "button",
+        "dialog",
+        "input",
+        "label",
+        "spinner",
+        "tooltip",
+        "sonner"
+      ],
+      "files": [
+        {
+          "path": "src/components/image-editor/types.ts",
+          "type": "registry:component",
+          "target": "components/image-editor/types.ts"
+        },
+        {
+          "path": "src/components/image-editor/canvas-utils.ts",
+          "type": "registry:component",
+          "target": "components/image-editor/canvas-utils.ts"
+        },
+        {
+          "path": "src/components/image-editor/image-crop-canvas.tsx",
+          "type": "registry:component",
+          "target": "components/image-editor/image-crop-canvas.tsx"
+        },
+        {
+          "path": "src/components/image-editor/image-editor.tsx",
+          "type": "registry:component",
+          "target": "components/image-editor/image-editor.tsx"
+        },
+        {
+          "path": "src/components/image-editor/image-editor-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/image-editor/image-editor-dialog.tsx"
+        },
+        {
+          "path": "src/components/image-editor/index.ts",
+          "type": "registry:component",
+          "target": "components/image-editor/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "markdown-editor",
+      "type": "registry:block",
+      "title": "Markdown Editor",
+      "description": "CodeMirror 6 Markdown editor with toolbar, editor-scoped shortcuts, list continuation, link dialog, embedded image tracking, and ImageEditorDialog integration.",
+      "dependencies": [
+        "@codemirror/commands",
+        "@codemirror/lang-markdown",
+        "@codemirror/language",
+        "@codemirror/search",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@lezer/highlight",
+        "lucide-react",
+        "sonner"
+      ],
+      "registryDependencies": [
+        "badge",
+        "button",
+        "dialog",
+        "input",
+        "kbd",
+        "label",
+        "scroll-area",
+        "separator",
+        "spinner",
+        "tooltip",
+        "sonner",
+        "https://shadcn-registry-omega.vercel.app/r/image-editor.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/codemirror-editor.tsx",
+          "type": "registry:component",
+          "target": "components/codemirror-editor.tsx"
+        },
+        {
+          "path": "src/components/markdown/types.ts",
+          "type": "registry:component",
+          "target": "components/markdown/types.ts"
+        },
+        {
+          "path": "src/components/markdown/markdown-config.ts",
+          "type": "registry:component",
+          "target": "components/markdown/markdown-config.ts"
+        },
+        {
+          "path": "src/components/markdown/toolbar-action.tsx",
+          "type": "registry:component",
+          "target": "components/markdown/toolbar-action.tsx"
+        },
+        {
+          "path": "src/components/markdown/markdown-toolbar.tsx",
+          "type": "registry:component",
+          "target": "components/markdown/markdown-toolbar.tsx"
+        },
+        {
+          "path": "src/components/markdown/markdown-status-bar.tsx",
+          "type": "registry:component",
+          "target": "components/markdown/markdown-status-bar.tsx"
+        },
+        {
+          "path": "src/components/markdown/dialogs/link-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/markdown/dialogs/link-dialog.tsx"
+        },
+        {
+          "path": "src/components/markdown/dialogs/session-images-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/markdown/dialogs/session-images-dialog.tsx"
+        },
+        {
+          "path": "src/components/markdown/utils/image-tracker.ts",
+          "type": "registry:component",
+          "target": "components/markdown/utils/image-tracker.ts"
+        },
+        {
+          "path": "src/components/markdown/utils/list-continuation.ts",
+          "type": "registry:component",
+          "target": "components/markdown/utils/list-continuation.ts"
+        },
+        {
+          "path": "src/components/markdown/markdown-editor.tsx",
+          "type": "registry:component",
+          "target": "components/markdown/markdown-editor.tsx"
+        },
+        {
+          "path": "src/components/markdown/index.ts",
+          "type": "registry:component",
+          "target": "components/markdown/index.ts"
+        }
+      ]
+    }
+  ]
+}

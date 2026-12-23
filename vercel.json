@@ -14,5 +14,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!r/|assets/|favicon.ico).*)",
+      "destination": "/index.html"
+    }
   ]
 }

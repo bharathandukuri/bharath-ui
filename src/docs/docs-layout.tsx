@@ -25,14 +25,11 @@ import { Kbd } from "@/components/ui/kbd"
 import { cn } from "@/lib/utils"
 import {
   FLAT_NAV_ITEMS,
-  GITHUB_APP_URL,
   GITHUB_REGISTRY_URL,
   NAV_GROUPS,
   TOC_BY_ROUTE,
   type DocRoute,
 } from "./docs-data"
-
-const LIVE_APP_URL = "https://markdown-editor-taupe-one.vercel.app"
 
 export function DocsLayout({
   route,
@@ -180,15 +177,6 @@ export function DocsLayout({
               >
                 Registry
               </button>
-              <a
-                href={LIVE_APP_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                Live App
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-70" />
-              </a>
             </nav>
           </div>
 
@@ -320,24 +308,6 @@ export function DocsLayout({
                 className="flex items-center justify-between rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
               >
                 <span>registry.json</span>
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
-              </a>
-              <a
-                href={LIVE_APP_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-between rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
-              >
-                <span>Markdown App</span>
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
-              </a>
-              <a
-                href={GITHUB_APP_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-between rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
-              >
-                <span>App Source</span>
                 <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
               </a>
             </div>

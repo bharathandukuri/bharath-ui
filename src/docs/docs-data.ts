@@ -35,7 +35,6 @@ export interface PropRow {
 
 export const REGISTRY_BASE_URL = "https://bharath-ui.vercel.app"
 export const GITHUB_REGISTRY_URL = "https://github.com/bharathandukuri/bharath-ui"
-export const GITHUB_APP_URL = "https://github.com/bharathandukuri/markdown-editor"
 
 export const NAV_GROUPS: NavGroup[] = [
   {

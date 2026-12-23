@@ -22,7 +22,12 @@ Replace `code-block.json` with `image-editor.json`, `markdown-preview.json`, `ma
 
 ## Centralized Styles
 
-Custom styles and CSS variables live in two stylesheets imported by your global CSS (`app/global.css` or `index.css`):
+Custom styles and CSS variables are added to your project under `styles/` (`styles/bharath-ui.css` and `styles/typeset.css` for `MarkdownPreview`). Import them into your global CSS (`app/globals.css` or `index.css`):
+
+```css title="app/globals.css"
+@import "../styles/typeset.css";
+@import "../styles/bharath-ui.css";
+```
 
 - `styles/typeset.css` — shadcn typography classes (`typeset`, `typeset-docs`, `typeset-editorial`) used by `MarkdownPreview`.
-- `styles/registry.css` — CSS custom properties for callouts (`--callout-*`), Mermaid containers (`--mermaid-*`), image editor stage (`--image-editor-*`), task checkboxes, and KaTeX layout.
+- `styles/bharath-ui.css` — CSS custom properties for callouts (`--callout-*`), Mermaid containers (`--mermaid-*`), image editor stage (`--image-editor-*`), task checkboxes, and KaTeX layout.

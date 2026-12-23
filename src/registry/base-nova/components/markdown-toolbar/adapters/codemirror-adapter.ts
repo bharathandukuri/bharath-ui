@@ -207,15 +207,27 @@ export function createCodeMirrorMarkdownKeymap(
     bindings.push({
       key: cmKey,
       run: () => {
-        if (action.id === "link") {
-          callbacks?.onOpenLink?.()
-          return Boolean(callbacks?.onOpenLink)
-        }
-        if (action.id === "image") {
-          callbacks?.onOpenImage?.()
-          return Boolean(callbacks?.onOpenImage)
-        }
         executeToolbarAction(adapter, action)
+        return true
+      },
+    })
+  }
+
+  if (callbacks?.onOpenLink) {
+    bindings.push({
+      key: "Mod-K",
+      run: () => {
+        callbacks.onOpenLink?.()
+        return true
+      },
+    })
+  }
+
+  if (callbacks?.onOpenImage) {
+    bindings.push({
+      key: "Mod-Alt-I",
+      run: () => {
+        callbacks.onOpenImage?.()
         return true
       },
     })

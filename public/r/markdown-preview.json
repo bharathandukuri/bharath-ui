@@ -71,7 +71,7 @@
     },
     {
       "path": "src/registry/base-nova/components/markdown-preview/index.ts",
-      "content": "export { MarkdownPreview, toggleTaskAtLine } from \"./markdown-preview\"\nexport {\n  CalloutBlock,\n  DEFAULT_CALLOUTS,\n} from \"./renderers/callout-block\"\nexport {\n  ImageRenderer,\n  type ImageRendererProps,\n} from \"./renderers/image-renderer\"\nexport {\n  ALERT_TYPES,\n  defaultSanitizeSchema,\n  rehypeAlerts,\n  rehypeBlockLines,\n} from \"./plugins\"\nexport type {\n  CalloutMeta,\n  MarkdownPreviewProps,\n  PreviewAsset,\n} from \"./types\"\n",
+      "content": "export { MarkdownPreview, toggleTaskAtLine } from \"./markdown-preview\"\nexport {\n  CalloutBlock,\n  DEFAULT_CALLOUTS,\n} from \"./renderers/callout-block\"\nexport {\n  ImageRenderer,\n  type ImageRendererProps,\n} from \"./renderers/image-renderer\"\nexport {\n  ALERT_TYPES,\n  defaultSanitizeSchema,\n  hastText,\n  rehypeAlerts,\n  rehypeBlockLines,\n} from \"./plugins\"\nexport type {\n  CalloutMeta,\n  MarkdownPreviewProps,\n  PreviewAsset,\n} from \"./types\"\n",
       "type": "registry:component",
       "target": "components/markdown-preview/index.ts"
     }

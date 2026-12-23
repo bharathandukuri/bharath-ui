@@ -78,7 +78,11 @@ export function ImageCropCanvas({
       clientY: e.clientY,
       box: { ...cropBox },
     }
-    ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
+    try {
+      ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
+    } catch {
+      // ignored
+    }
   }
 
   const handlePointerMove = (e: React.PointerEvent) => {
@@ -280,6 +284,7 @@ export function ImageCropCanvas({
           {CORNER_HANDLES.map(({ handle, className: cls }) => (
             <div
               key={handle}
+              data-crop-handle={handle}
               onPointerDown={(e) => handlePointerDown(e, handle)}
               className={cn(
                 "absolute size-4 rounded-xs border-2 border-white bg-primary shadow-sm",
@@ -291,6 +296,7 @@ export function ImageCropCanvas({
           {EDGE_HANDLES.map(({ handle, className: cls }) => (
             <div
               key={handle}
+              data-crop-handle={handle}
               onPointerDown={(e) => handlePointerDown(e, handle)}
               className={cn(
                 "absolute rounded-full border border-white bg-primary shadow-sm",

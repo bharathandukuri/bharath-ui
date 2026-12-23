@@ -43,8 +43,6 @@ export function TextareaEditor() {
     adapter,
     onChange,
     textareaProps,
-    canUndo,
-    canRedo,
   } = useTextareaMarkdownAdapter({
     ref,
     value,
@@ -53,11 +51,7 @@ export function TextareaEditor() {
 
   return (
     <div>
-      <MarkdownToolbar
-        adapter={adapter}
-        canUndo={canUndo}
-        canRedo={canRedo}
-      />
+      <MarkdownToolbar adapter={adapter} />
       <Textarea
         ref={ref}
         value={value}

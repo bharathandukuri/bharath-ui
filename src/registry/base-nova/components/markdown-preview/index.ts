@@ -10,6 +10,7 @@ export {
 export {
   ALERT_TYPES,
   defaultSanitizeSchema,
+  hastText,
   rehypeAlerts,
   rehypeBlockLines,
 } from "./plugins"

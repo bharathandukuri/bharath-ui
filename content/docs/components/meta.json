@@ -1,0 +1,10 @@
+{
+  "title": "Components",
+  "pages": [
+    "code-block",
+    "image-editor",
+    "markdown-preview",
+    "markdown-toolbar",
+    "mermaid-renderer"
+  ]
+}

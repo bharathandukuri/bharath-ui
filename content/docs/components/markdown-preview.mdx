@@ -1,0 +1,92 @@
+---
+title: Markdown Preview
+description: Full-featured Markdown renderer with GFM, KaTeX math, callouts, interactive task checkboxes, Shiki code blocks, and inline Mermaid diagrams.
+---
+
+<ComponentPreview name="markdown-preview-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+<CodeBlockCommand
+  __pnpm__="pnpm dlx shadcn@latest add https://bharath-ui.vercel.app/r/markdown-preview.json"
+  __npm__="npx shadcn@latest add https://bharath-ui.vercel.app/r/markdown-preview.json"
+  __yarn__="yarn shadcn@latest add https://bharath-ui.vercel.app/r/markdown-preview.json"
+  __bun__="bunx --bun shadcn@latest add https://bharath-ui.vercel.app/r/markdown-preview.json"
+/>
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+### Install dependencies
+
+<CodeBlockCommand
+  __pnpm__="pnpm add react-markdown remark-gfm remark-directive remark-math rehype-katex rehype-raw rehype-sanitize katex lucide-react shiki mermaid"
+  __npm__="npm install react-markdown remark-gfm remark-directive remark-math rehype-katex rehype-raw rehype-sanitize katex lucide-react shiki mermaid"
+  __yarn__="yarn add react-markdown remark-gfm remark-directive remark-math rehype-katex rehype-raw rehype-sanitize katex lucide-react shiki mermaid"
+  __bun__="bun add react-markdown remark-gfm remark-directive remark-math rehype-katex rehype-raw rehype-sanitize katex lucide-react shiki mermaid"
+/>
+
+### Copy the MarkdownPreview files
+
+Also ensure `code-block` and `mermaid-renderer` are installed if using built-in code/diagram rendering.
+
+<ComponentSource src="src/registry/base-nova/components/markdown-preview/types.ts" title="components/markdown-preview/types.ts" />
+<ComponentSource src="src/registry/base-nova/components/markdown-preview/plugins.ts" title="components/markdown-preview/plugins.ts" />
+<ComponentSource src="src/registry/base-nova/components/markdown-preview/renderers/contexts.ts" title="components/markdown-preview/renderers/contexts.ts" />
+<ComponentSource src="src/registry/base-nova/components/markdown-preview/renderers/callout-block.tsx" title="components/markdown-preview/renderers/callout-block.tsx" />
+<ComponentSource src="src/registry/base-nova/components/markdown-preview/renderers/image-renderer.tsx" title="components/markdown-preview/renderers/image-renderer.tsx" />
+<ComponentSource src="src/registry/base-nova/components/markdown-preview/markdown-preview.tsx" title="components/markdown-preview/markdown-preview.tsx" />
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Examples
+
+### Embedded Assets & Custom Callouts
+
+Pass `images` to resolve `asset:<id>` URLs and extend `callouts` with custom directive types.
+
+<ComponentPreview name="markdown-preview-assets-demo" />
+
+## API Reference
+
+### MarkdownPreview
+
+<ApiRefTable
+  props={[
+    { name: "content", type: "string", required: true, description: "Raw Markdown string to parse and render." },
+    { name: "images", type: "PreviewAsset[]", description: "Embedded assets resolved when Markdown uses asset:<id> URLs." },
+    { name: "resolveAssetUrl", type: "(src: string) => string | undefined", description: "Custom URL resolver called before built-in asset:<id> lookup." },
+    { name: "emptyMessage", type: "React.ReactNode", description: "Content shown when content is empty." },
+    { name: "font", type: '"serif" | "sans"', default: '"sans"', description: "Reading font family preset." },
+    { name: "typeset", type: "boolean", default: "true", description: "Apply shadcn typeset typography styling." },
+    { name: "typesetClassName", type: "string", default: '"typeset-docs max-w-[37em]"', description: "Preset and width classes combined when typeset is true." },
+    { name: "compact", type: "boolean", default: "false", description: "Use tighter padding for compact cards and split panes." },
+    { name: "showCodeLineNumbers", type: "boolean", default: "true", description: "Show line numbers in fenced code blocks." },
+    { name: "wrapCode", type: "boolean", default: "false", description: "Wrap long code lines instead of scrolling." },
+    { name: "enableMath", type: "boolean", default: "true", description: "Enable KaTeX math parsing and rendering." },
+    { name: "allowRawHtml", type: "boolean", default: "true", description: "Allow sanitized inline HTML inside Markdown." },
+    { name: "sanitizeSchema", type: "SanitizeSchema", description: "Optional rehype-sanitize schema override." },
+    { name: "enableMermaid", type: "boolean", default: "true", description: "Render ```mermaid blocks using MermaidRenderer." },
+    { name: "renderMermaid", type: "(code: string) => React.ReactNode", description: "Custom Mermaid diagram renderer override." },
+    { name: "renderCodeBlock", type: "(ctx: { code: string; language?: string }) => React.ReactNode", description: "Custom fenced code block renderer override." },
+    { name: "callouts", type: "Record<string, CalloutMeta>", description: "Custom directive callouts keyed by lowercase directive name." },
+    { name: "onToggleTask", type: "(line: number) => void", description: "Makes task-list checkboxes interactive and passes the 1-based source line." },
+    { name: "components", type: "Components", description: "Custom react-markdown component overrides." },
+  ]}
+/>

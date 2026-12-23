@@ -1,0 +1,28 @@
+---
+title: Installation
+description: Configure your project and install components from the bharath-ui registry.
+---
+
+## Prerequisites
+
+Initialize your project with `shadcn` (`base-nova` / `@base-ui/react`) and Tailwind CSS v4.
+
+## Add Any Component
+
+Install components individually using the shadcn CLI — required dependencies and UI primitives are resolved automatically:
+
+<CodeBlockCommand
+  __pnpm__="pnpm dlx shadcn@latest add https://bharath-ui.vercel.app/r/code-block.json"
+  __npm__="npx shadcn@latest add https://bharath-ui.vercel.app/r/code-block.json"
+  __yarn__="yarn shadcn@latest add https://bharath-ui.vercel.app/r/code-block.json"
+  __bun__="bunx --bun shadcn@latest add https://bharath-ui.vercel.app/r/code-block.json"
+/>
+
+Replace `code-block.json` with `image-editor.json`, `markdown-preview.json`, `markdown-toolbar.json`, or `mermaid-renderer.json`. See each component page for full CLI/manual instructions and API props.
+
+## Centralized Styles
+
+Custom styles and CSS variables live in two stylesheets imported by your global CSS (`app/global.css` or `index.css`):
+
+- `styles/typeset.css` — shadcn typography classes (`typeset`, `typeset-docs`, `typeset-editorial`) used by `MarkdownPreview`.
+- `styles/registry.css` — CSS custom properties for callouts (`--callout-*`), Mermaid containers (`--mermaid-*`), image editor stage (`--image-editor-*`), task checkboxes, and KaTeX layout.

@@ -1,0 +1,83 @@
+---
+title: Code Block
+description: Composable code block primitives and a Shiki-powered HighlightedCodeBlock with line numbers, diff lines, and copy support.
+---
+
+<ComponentPreview name="code-block-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+<CodeBlockCommand
+  __pnpm__="pnpm dlx shadcn@latest add https://bharath-ui.vercel.app/r/code-block.json"
+  __npm__="npx shadcn@latest add https://bharath-ui.vercel.app/r/code-block.json"
+  __yarn__="yarn shadcn@latest add https://bharath-ui.vercel.app/r/code-block.json"
+  __bun__="bunx --bun shadcn@latest add https://bharath-ui.vercel.app/r/code-block.json"
+/>
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+### Install dependencies
+
+<CodeBlockCommand
+  __pnpm__="pnpm add shiki class-variance-authority lucide-react"
+  __npm__="npm install shiki class-variance-authority lucide-react"
+  __yarn__="yarn add shiki class-variance-authority lucide-react"
+  __bun__="bun add shiki class-variance-authority lucide-react"
+/>
+
+### Copy the highlighter, hook, and component files
+
+<ComponentSource src="src/registry/base-nova/lib/highlighter.tsx" title="lib/highlighter.tsx" />
+<ComponentSource src="src/registry/base-nova/hooks/use-highlighted-code.ts" title="hooks/use-highlighted-code.ts" />
+<ComponentSource src="src/registry/base-nova/components/code-block/code-block.tsx" title="components/code-block/code-block.tsx" />
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Examples
+
+### Composable Primitives & Diff Lines
+
+Compose `CodeBlock`, `CodeBlockHeader`, `CodeBlockContent`, `CodeBlockLine`, and `CodeBlockFooter` directly for custom diffs or layouts.
+
+<ComponentPreview name="code-block-composable-demo" />
+
+## API Reference
+
+### HighlightedCodeBlock
+
+<ApiRefTable
+  props={[
+    { name: "code", type: "string", required: true, description: "Source code string to highlight." },
+    { name: "language", type: "string", default: '""', description: "Language identifier for Shiki highlighting." },
+    { name: "filename", type: "string", description: "Optional header title overriding the language label." },
+    { name: "lineNumbers", type: "boolean", default: "true", description: "Render line numbers beside each line." },
+    { name: "startLine", type: "number", default: "1", description: "Starting line number counter." },
+    { name: "wrap", type: "boolean", default: "false", description: "Wrap long lines instead of scrolling horizontally." },
+    { name: "variant", type: '"default" | "destructive"', default: '"default"', description: "Visual border and accent variant." },
+    { name: "size", type: '"default" | "sm"', default: '"default"', description: "Padding and font size scale." },
+    { name: "themes", type: "{ light: string; dark: string }", description: "Custom Shiki light and dark theme names." },
+    { name: "highlightLines", type: "number[]", description: "1-based line numbers to highlight." },
+    { name: "addedLines", type: "number[]", description: "1-based line numbers styled as additions." },
+    { name: "removedLines", type: "number[]", description: "1-based line numbers styled as removals." },
+    { name: "showCopy", type: "boolean", default: "true", description: "Show the copy-to-clipboard button." },
+    { name: "onCopy", type: "(code: string) => void", description: "Callback fired after copying the code." },
+    { name: "footer", type: "React.ReactNode", description: "Optional footer slot below the code." },
+  ]}
+/>

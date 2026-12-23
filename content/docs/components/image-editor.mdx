@@ -1,0 +1,83 @@
+---
+title: Image Editor
+description: Non-destructive client-side image crop, rotate, and flip editor with aspect ratio presets, clipboard paste, drag-and-drop, and dialog wrapper.
+---
+
+<ComponentPreview name="image-editor-demo" />
+
+## Dialog Variant
+
+Use `ImageEditorDialog` when launching the editor inside a modal workflow.
+
+<ComponentPreview name="image-editor-dialog-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+<CodeBlockCommand
+  __pnpm__="pnpm dlx shadcn@latest add https://bharath-ui.vercel.app/r/image-editor.json"
+  __npm__="npx shadcn@latest add https://bharath-ui.vercel.app/r/image-editor.json"
+  __yarn__="yarn shadcn@latest add https://bharath-ui.vercel.app/r/image-editor.json"
+  __bun__="bunx --bun shadcn@latest add https://bharath-ui.vercel.app/r/image-editor.json"
+/>
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+### Copy the component and canvas utilities
+
+<ComponentSource src="src/registry/base-nova/components/image-editor/types.ts" title="components/image-editor/types.ts" />
+<ComponentSource src="src/registry/base-nova/components/image-editor/canvas-utils.ts" title="components/image-editor/canvas-utils.ts" />
+<ComponentSource src="src/registry/base-nova/components/image-editor/image-crop-canvas.tsx" title="components/image-editor/image-crop-canvas.tsx" />
+<ComponentSource src="src/registry/base-nova/components/image-editor/image-editor.tsx" title="components/image-editor/image-editor.tsx" />
+<ComponentSource src="src/registry/base-nova/components/image-editor/image-editor-dialog.tsx" title="components/image-editor/image-editor-dialog.tsx" />
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## API Reference
+
+### ImageEditor
+
+<ApiRefTable
+  props={[
+    { name: "onApply", type: "(result: ImageEditorResult) => void | Promise<void>", required: true, description: "Receives processed File, dataUrl, dimensions, alt text, and wasModified flag." },
+    { name: "initialFile", type: "File | null", description: "Preloaded File opened directly in the editor." },
+    { name: "initialSrc", type: "string | null", description: "Preloaded image URL or data URI." },
+    { name: "initialAlt", type: "string", description: "Initial alt text value." },
+    { name: "aspectPresets", type: 'AspectPreset[]', default: '["free", "1:1", "4:3", "16:9", "custom"]', description: "Aspect ratio buttons shown in the toolbar." },
+    { name: "defaultAspect", type: "AspectPreset", default: '"free"', description: "Initially active aspect ratio preset." },
+    { name: "defaultCustomRatio", type: "{ width: number; height: number }", default: "{ width: 3, height: 2 }", description: "Initial ratio when custom preset is selected." },
+    { name: "outputMime", type: '"auto" | "image/png" | "image/jpeg" | "image/webp"', default: '"auto"', description: "Output encoding format." },
+    { name: "outputQuality", type: "number", default: "0.92", description: "Encoder quality (0 to 1) for JPEG/WebP." },
+    { name: "maxFileSizeBytes", type: "number", default: "10485760", description: "Maximum accepted file size in bytes (10 MB)." },
+    { name: "allowAltText", type: "boolean", default: "true", description: "Show the alt-text input row." },
+    { name: "allowTransform", type: "boolean", default: "true", description: "Show rotate and flip controls." },
+    { name: "allowPaste", type: "boolean", default: "true", description: "Enable pasting images from clipboard." },
+    { name: "allowDrop", type: "boolean", default: "true", description: "Enable drag-and-drop file upload." },
+    { name: "showHeader", type: "boolean", default: "false", description: "Render built-in standalone header." },
+    { name: "showDimensions", type: "boolean", default: "true", description: "Show pixel dimensions readout." },
+    { name: "submitLabel", type: "string", default: '"Apply & Insert Image"', description: "Label for the primary action button." },
+    { name: "cancelLabel", type: "string", default: '"Cancel"', description: "Label for the cancel button when onCancel is provided." },
+    { name: "isSubmitting", type: "boolean", default: "false", description: "External busy state disabling action buttons." },
+    { name: "onCancel", type: "() => void", description: "Optional cancel callback (renders Cancel button when provided)." },
+    { name: "onError", type: "(error: Error) => void", description: "Error callback for invalid files, size limits, or encoding failures." },
+    { name: "onStatus", type: "(event: ImageEditorStatusEvent) => void", description: "Non-error status events (loaded, pasted, reset)." },
+    { name: "onImageChange", type: "(dims: { width: number; height: number } | null) => void", description: "Notifies when the active image dimensions change or clear." },
+    { name: "renderToolbarExtra", type: "React.ReactNode", description: "Custom trailing toolbar actions." },
+  ]}
+/>

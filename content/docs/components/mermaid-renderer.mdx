@@ -1,0 +1,84 @@
+---
+title: Mermaid Renderer
+description: Debounced client-side Mermaid diagram renderer with automatic theme syncing, zoomable fullscreen dialog, SVG export, and copy/error callbacks.
+---
+
+<ComponentPreview name="mermaid-renderer-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+<CodeBlockCommand
+  __pnpm__="pnpm dlx shadcn@latest add https://bharath-ui.vercel.app/r/mermaid-renderer.json"
+  __npm__="npx shadcn@latest add https://bharath-ui.vercel.app/r/mermaid-renderer.json"
+  __yarn__="yarn shadcn@latest add https://bharath-ui.vercel.app/r/mermaid-renderer.json"
+  __bun__="bunx --bun shadcn@latest add https://bharath-ui.vercel.app/r/mermaid-renderer.json"
+/>
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+### Install dependencies
+
+<CodeBlockCommand
+  __pnpm__="pnpm add mermaid lucide-react"
+  __npm__="npm install mermaid lucide-react"
+  __yarn__="yarn add mermaid lucide-react"
+  __bun__="bun add mermaid lucide-react"
+/>
+
+### Copy the hook, utilities, and component files
+
+<ComponentSource src="src/registry/base-nova/hooks/use-dom-dark.ts" title="hooks/use-dom-dark.ts" />
+<ComponentSource src="src/registry/base-nova/components/mermaid-renderer/types.ts" title="components/mermaid-renderer/types.ts" />
+<ComponentSource src="src/registry/base-nova/components/mermaid-renderer/mermaid-utils.ts" title="components/mermaid-renderer/mermaid-utils.ts" />
+<ComponentSource src="src/registry/base-nova/components/mermaid-renderer/mermaid-renderer.tsx" title="components/mermaid-renderer/mermaid-renderer.tsx" />
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Examples
+
+### Custom Toolbar, Error Slot & Callbacks
+
+Wire `onRender`, `onError`, `onCopy`, `renderTools`, and `renderError` into your app without built-in toast coupling.
+
+<ComponentPreview name="mermaid-renderer-custom-demo" />
+
+## API Reference
+
+### MermaidRenderer
+
+<ApiRefTable
+  props={[
+    { name: "code", type: "string", required: true, description: "Mermaid diagram source string." },
+    { name: "theme", type: '"auto" | "light" | "dark"', default: '"auto"', description: 'Diagram theme mode. "auto" tracks the html dark class.' },
+    { name: "themeVariables", type: "Record<string, string>", description: "Custom Mermaid themeVariables overrides." },
+    { name: "securityLevel", type: '"strict" | "loose" | "antiscript" | "sandbox"', default: '"strict"', description: "Mermaid security level passed to initialize." },
+    { name: "debounceMs", type: "number", default: "280", description: "Debounce delay in milliseconds after initial render." },
+    { name: "allowCopy", type: "boolean", default: "true", description: "Show the copy diagram source button." },
+    { name: "allowExpand", type: "boolean", default: "true", description: "Show the fullscreen dialog expand button." },
+    { name: "allowDownload", type: "boolean", default: "true", description: "Show the SVG download button inside the expand dialog." },
+    { name: "downloadName", type: "string", default: '"diagram"', description: "Downloaded SVG filename without extension." },
+    { name: "renderError", type: "(error: string) => React.ReactNode", description: "Custom error UI renderer when syntax parsing fails." },
+    { name: "renderTools", type: "(ctx: { code: string; svg: string | null }) => React.ReactNode", description: "Extra actions appended to the floating top-right toolbar." },
+    { name: "emptyFallback", type: "React.ReactNode", description: "Fallback content rendered when code is empty." },
+    { name: "onCopy", type: "(code: string) => void", description: "Callback fired after source code is copied." },
+    { name: "onRender", type: "(svg: string) => void", description: "Callback fired after Mermaid renders SVG output." },
+    { name: "onError", type: "(error: Error) => void", description: "Callback fired when Mermaid fails to parse or render." },
+  ]}
+/>

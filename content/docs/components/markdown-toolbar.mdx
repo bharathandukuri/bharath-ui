@@ -1,0 +1,189 @@
+---
+title: Markdown Toolbar
+description: Editor-agnostic Markdown formatting toolbar, dialogs, and status bar with built-in adapters for Textarea, CodeMirror 6, and Monaco Editor.
+---
+
+<ComponentPreview name="markdown-toolbar-demo" />
+
+## Examples
+
+### Custom Item List, Action Callback & Trailing Slot
+
+Pass a subset of `ToolbarItem[]`, intercept actions with `onExecuteAction`, and append trailing buttons via `extraActions`.
+
+<ComponentPreview name="markdown-toolbar-presets-demo" />
+
+## Adapters
+
+`MarkdownToolbar` accepts any object implementing `MarkdownEditorAdapter` and ships ready-to-use adapters for `<textarea>`, **CodeMirror 6**, and **Monaco Editor** without forcing external editor dependencies into your bundle.
+
+<Tabs defaultValue="textarea">
+
+<TabsList>
+  <TabsTrigger value="textarea">Textarea</TabsTrigger>
+  <TabsTrigger value="codemirror">CodeMirror 6</TabsTrigger>
+  <TabsTrigger value="monaco">Monaco Editor</TabsTrigger>
+</TabsList>
+
+<TabsContent value="textarea">
+
+```tsx title="textarea-example.tsx"
+import * as React from "react"
+import {
+  MarkdownToolbar,
+  useTextareaMarkdownAdapter,
+} from "@/components/markdown-toolbar"
+import { Textarea } from "@/components/ui/textarea"
+
+export function TextareaEditor() {
+  const ref = React.useRef<HTMLTextAreaElement>(null)
+  const [value, setValue] = React.useState("")
+
+  const {
+    adapter,
+    onChange,
+    textareaProps,
+    canUndo,
+    canRedo,
+  } = useTextareaMarkdownAdapter({
+    ref,
+    value,
+    onChange: setValue,
+  })
+
+  return (
+    <div>
+      <MarkdownToolbar
+        adapter={adapter}
+        canUndo={canUndo}
+        canRedo={canRedo}
+      />
+      <Textarea
+        ref={ref}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        {...textareaProps}
+      />
+    </div>
+  )
+}
+```
+
+</TabsContent>
+
+<TabsContent value="codemirror">
+
+```tsx title="codemirror-example.tsx"
+import * as React from "react"
+import type { EditorView } from "@codemirror/view"
+import { redo, undo } from "@codemirror/commands"
+import {
+  MarkdownToolbar,
+  useCodeMirrorMarkdownAdapter,
+} from "@/components/markdown-toolbar"
+
+export function CodeMirrorMarkdownEditor({
+  viewRef,
+}: {
+  viewRef: React.RefObject<EditorView | null>
+}) {
+  const adapter = useCodeMirrorMarkdownAdapter(viewRef, {
+    undo,
+    redo,
+    canUndo: true,
+    canRedo: true,
+  })
+
+  return <MarkdownToolbar adapter={adapter} />
+}
+```
+
+</TabsContent>
+
+<TabsContent value="monaco">
+
+```tsx title="monaco-example.tsx"
+import * as React from "react"
+import type { editor } from "monaco-editor"
+import {
+  MarkdownToolbar,
+  useMonacoMarkdownAdapter,
+} from "@/components/markdown-toolbar"
+
+export function MonacoMarkdownEditor({
+  editorRef,
+}: {
+  editorRef: React.RefObject<editor.IStandaloneCodeEditor | null>
+}) {
+  const adapter = useMonacoMarkdownAdapter(editorRef)
+
+  return <MarkdownToolbar adapter={adapter} />
+}
+```
+
+</TabsContent>
+
+</Tabs>
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+<CodeBlockCommand
+  __pnpm__="pnpm dlx shadcn@latest add https://bharath-ui.vercel.app/r/markdown-toolbar.json"
+  __npm__="npx shadcn@latest add https://bharath-ui.vercel.app/r/markdown-toolbar.json"
+  __yarn__="yarn shadcn@latest add https://bharath-ui.vercel.app/r/markdown-toolbar.json"
+  __bun__="bunx --bun shadcn@latest add https://bharath-ui.vercel.app/r/markdown-toolbar.json"
+/>
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+### Copy the toolbar, adapters, and helper files
+
+<ComponentSource src="src/registry/base-nova/components/markdown-toolbar/types.ts" title="components/markdown-toolbar/types.ts" />
+<ComponentSource src="src/registry/base-nova/components/markdown-toolbar/adapters/markdown-ops.ts" title="components/markdown-toolbar/adapters/markdown-ops.ts" />
+<ComponentSource src="src/registry/base-nova/components/markdown-toolbar/adapters/use-textarea-adapter.ts" title="components/markdown-toolbar/adapters/use-textarea-adapter.ts" />
+<ComponentSource src="src/registry/base-nova/components/markdown-toolbar/adapters/codemirror-adapter.ts" title="components/markdown-toolbar/adapters/codemirror-adapter.ts" />
+<ComponentSource src="src/registry/base-nova/components/markdown-toolbar/adapters/monaco-adapter.ts" title="components/markdown-toolbar/adapters/monaco-adapter.ts" />
+<ComponentSource src="src/registry/base-nova/components/markdown-toolbar/markdown-toolbar.tsx" title="components/markdown-toolbar/markdown-toolbar.tsx" />
+<ComponentSource src="src/registry/base-nova/components/markdown-toolbar/markdown-status-bar.tsx" title="components/markdown-toolbar/markdown-status-bar.tsx" />
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## API Reference
+
+### MarkdownToolbar
+
+<ApiRefTable
+  props={[
+    { name: "adapter", type: "MarkdownEditorAdapter", description: "Adapter handling text insertion, wrapping, line transforms, and undo/redo." },
+    { name: "toolbar", type: 'boolean | "all" | "simple" | "minimal" | ToolbarItem[]', default: "true", description: "Preset name or explicit array of group/action IDs to render." },
+    { name: "actions", type: "ToolbarActionDef[]", description: "Override or extend the default toolbar actions." },
+    { name: "onExecuteAction", type: "(action: ToolbarActionDef) => void", description: "Custom handler replacing or wrapping default adapter execution." },
+    { name: "onOpenLinkDialog", type: "() => void", description: "Handler for opening the link dialog button." },
+    { name: "onOpenImageDialog", type: "() => void", description: "Handler for opening the image dialog button." },
+    { name: "onOpenSessionImagesDialog", type: "() => void", description: "Handler for opening the attached images manager." },
+    { name: "sessionImageCount", type: "number", default: "0", description: "Badge count displayed on the attached images button." },
+    { name: "showSessionImages", type: "boolean", default: "true", description: "Show or hide the attached images button." },
+    { name: "showShortcuts", type: "boolean", default: "true", description: "Show keyboard shortcuts inside tooltips." },
+    { name: "canUndo", type: "boolean", default: "false", description: "Override adapter.canUndo state." },
+    { name: "canRedo", type: "boolean", default: "false", description: "Override adapter.canRedo state." },
+    { name: "disabled", type: "boolean", default: "false", description: "Disable all toolbar actions." },
+    { name: "extraActions", type: "React.ReactNode", description: "Custom trailing actions rendered on the right edge." },
+  ]}
+/>

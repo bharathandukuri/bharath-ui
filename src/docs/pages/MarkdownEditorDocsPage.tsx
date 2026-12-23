@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Kbd } from "@/components/ui/kbd"
 import {
@@ -5,6 +6,8 @@ import {
   ComponentPreview,
   InstallTabs,
   PackageManagerCommand,
+  Step,
+  Steps,
 } from "../components/code-snippet"
 import { MarkdownEditorDemo } from "../components/docs-demos"
 import { DocsSectionHeading, PropsTable } from "../components/props-table"
@@ -59,7 +62,7 @@ const UPLOAD_CODE = `<MarkdownEditor
 export function MarkdownEditorDocsPage() {
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <span>Docs</span>
         <span>/</span>
         <span>Components</span>
@@ -67,23 +70,39 @@ export function MarkdownEditorDocsPage() {
         <span className="text-foreground">Markdown Editor</span>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2.5">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">
-          Markdown Editor
-        </h1>
-        <Badge variant="secondary">registry:block</Badge>
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+              Markdown Editor
+            </h1>
+            <Badge variant="secondary" className="font-mono text-[11px]">
+              registry:block
+            </Badge>
+          </div>
+          <p className="mt-2 text-base text-muted-foreground">
+            Lightweight CodeMirror 6 Markdown editor with configurable toolbars,
+            editor-scoped shortcuts, smart list continuation, link dialog, and
+            integrated <code className="font-mono text-sm">ImageEditorDialog</code>.
+          </p>
+        </div>
+        <a
+          href="/r/markdown-editor.json"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <span>markdown-editor.json</span>
+          <ArrowUpRight className="h-3 w-3" />
+        </a>
       </div>
-      <p className="mt-2 text-base text-muted-foreground">
-        Lightweight CodeMirror 6 Markdown editor with configurable toolbars,
-        editor-scoped shortcuts, smart list continuation, link dialog, and
-        integrated <code className="font-mono text-sm">ImageEditorDialog</code>.
-      </p>
 
       <DocsSectionHeading id="preview">Preview</DocsSectionHeading>
       <ComponentPreview
         preview={<MarkdownEditorDemo />}
         code={DEMO_CODE}
         filename="note-editor.tsx"
+        language="tsx"
       />
 
       <DocsSectionHeading id="installation">Installation</DocsSectionHeading>
@@ -102,24 +121,21 @@ export function MarkdownEditorDocsPage() {
           </div>
         }
         manualContent={
-          <div className="space-y-4">
-            <div>
-              <p className="text-sm font-medium text-foreground">
-                1. Install CodeMirror 6 and UI dependencies
-              </p>
-              <CodeSnippet
-                language="bash"
-                code={`npm install @codemirror/commands @codemirror/lang-markdown @codemirror/language @codemirror/search @codemirror/state @codemirror/view @lezer/highlight lucide-react sonner
+          <div className="mt-2">
+            <Steps>
+              <Step title="Install CodeMirror 6 and UI primitives">
+                <CodeSnippet
+                  language="bash"
+                  lineNumbers={false}
+                  code={`npm install @codemirror/commands @codemirror/lang-markdown @codemirror/language @codemirror/search @codemirror/state @codemirror/view @lezer/highlight lucide-react sonner
 npx shadcn@latest add badge button dialog input kbd label scroll-area separator spinner tooltip sonner`}
-              />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-foreground">
-                2. Install <code className="font-mono text-xs">image-editor</code> and copy Markdown files
-              </p>
-              <CodeSnippet
-                language="text"
-                code={`src/components/
+                />
+              </Step>
+              <Step title="Install image-editor and copy Markdown modules">
+                <CodeSnippet
+                  language="text"
+                  lineNumbers={false}
+                  code={`src/components/
 ├── codemirror-editor.tsx
 └── markdown/
     ├── index.ts
@@ -135,8 +151,9 @@ npx shadcn@latest add badge button dialog input kbd label scroll-area separator 
     └── utils/
         ├── image-tracker.ts
         └── list-continuation.ts`}
-              />
-            </div>
+                />
+              </Step>
+            </Steps>
           </div>
         }
       />
@@ -148,16 +165,18 @@ npx shadcn@latest add badge button dialog input kbd label scroll-area separator 
         via <code className="font-mono text-xs text-foreground">defaultValue</code>{" "}
         + <code className="font-mono text-xs text-foreground">onContentChange</code>.
       </p>
-      <CodeSnippet filename="controlled-usage.tsx" code={DEMO_CODE} />
+      <CodeSnippet filename="controlled-usage.tsx" language="tsx" code={DEMO_CODE} />
 
       <DocsSectionHeading id="toolbar-presets">
         Toolbar Presets
       </DocsSectionHeading>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        Configure the toolbar using presets or pick exact groups/action IDs:
+        Configure the toolbar using built-in presets or select exact groups
+        and individual action IDs:
       </p>
       <CodeSnippet
         filename="toolbar-config.tsx"
+        language="tsx"
         code={`// Built-in presets
 <MarkdownEditor toolbar="all" />
 <MarkdownEditor toolbar="simple" />
@@ -175,9 +194,9 @@ npx shadcn@latest add badge button dialog input kbd label scroll-area separator 
         and embed locally as offline data URIs tracked inside{" "}
         <code className="font-mono text-xs text-foreground">uploadedImages</code>.
         Pass <code className="font-mono text-xs text-foreground">onImageUpload</code>{" "}
-        to store files on your backend or object storage instead:
+        to upload assets to remote storage instead:
       </p>
-      <CodeSnippet filename="remote-upload.tsx" code={UPLOAD_CODE} />
+      <CodeSnippet filename="remote-upload.tsx" language="tsx" code={UPLOAD_CODE} />
 
       <DocsSectionHeading id="keyboard-shortcuts">
         Keyboard Shortcuts
@@ -190,7 +209,7 @@ npx shadcn@latest add badge button dialog input kbd label scroll-area separator 
       <div className="my-4 overflow-hidden rounded-lg border border-border">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-border bg-muted/50 text-xs font-medium text-muted-foreground">
+            <tr className="border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground">
               <th className="px-3.5 py-2.5">Action</th>
               <th className="px-3.5 py-2.5">Shortcut</th>
               <th className="px-3.5 py-2.5">Scope</th>
@@ -224,6 +243,7 @@ npx shadcn@latest add badge button dialog input kbd label scroll-area separator 
       </DocsSectionHeading>
       <CodeSnippet
         filename="src/components/markdown/types.ts"
+        language="ts"
         code={`export interface UploadedImage {
   fileId: string
   url: string

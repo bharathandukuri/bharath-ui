@@ -146,12 +146,15 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  html, body, #root { height: 100%; }
-  body { @apply font-sans antialiased bg-background text-foreground; overflow: hidden; }
+  html { @apply font-sans scroll-smooth; }
+  body { @apply font-sans antialiased bg-background text-foreground min-h-screen overflow-x-clip; }
   ::selection { background: color-mix(in oklab, var(--primary) 28%, transparent); }
   * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent; }
-  html {
-    @apply font-sans; }
+}
+
+.docs-stage-grid {
+  background-image: radial-gradient(color-mix(in oklab, var(--border) 85%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 /* Interactive task checkboxes & KaTeX/footnotes tweaks inside typeset */

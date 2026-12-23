@@ -1,90 +1,69 @@
 import * as React from "react"
-import { Check, Copy, Terminal } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Terminal } from "lucide-react"
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockLine,
+  CodeBlockTitle,
+} from "@/components/ui/code-block"
+import { useHighlightedCode } from "@/hooks/use-highlighted-code"
 import { cn } from "@/lib/utils"
 
-type PkgManager = "npm" | "pnpm" | "yarn" | "bun"
+type PkgManager = "pnpm" | "npm" | "yarn" | "bun"
 
 const PKG_MANAGERS: { id: PkgManager; label: string; prefix: string }[] = [
-  { id: "npm", label: "npm", prefix: "npx" },
   { id: "pnpm", label: "pnpm", prefix: "pnpm dlx" },
+  { id: "npm", label: "npm", prefix: "npx" },
   { id: "yarn", label: "yarn", prefix: "yarn dlx" },
   { id: "bun", label: "bun", prefix: "bunx" },
 ]
 
-export function CopyButton({
-  value,
-  className,
-}: {
-  value: string
-  className?: string
-}) {
-  const [copied, setCopied] = React.useState(false)
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(value)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1600)
-    } catch {
-      // Clipboard blocked in non-HTTPS test contexts
-    }
-  }
-
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      onClick={handleCopy}
-      aria-label="Copy code"
-      className={cn("h-7 w-7 text-muted-foreground hover:text-foreground", className)}
-    >
-      {copied ? (
-        <Check className="h-3.5 w-3.5 text-emerald-500" />
-      ) : (
-        <Copy className="h-3.5 w-3.5" />
-      )}
-    </Button>
-  )
-}
-
 export function CodeSnippet({
   code,
   filename,
-  language,
+  language = "tsx",
+  lineNumbers = true,
   className,
+  maxHeightClassName,
 }: {
   code: string
   filename?: string
   language?: string
+  lineNumbers?: boolean
   className?: string
+  maxHeightClassName?: string
 }) {
   const trimmed = code.trim()
+  const lines = useHighlightedCode(trimmed, language)
+
   return (
-    <div
-      className={cn(
-        "group relative my-4 overflow-hidden rounded-lg border border-border bg-muted/40 text-sm",
-        className
+    <CodeBlock className={cn("my-4 bg-muted/30 dark:bg-muted/20", className)}>
+      {filename ? (
+        <CodeBlockHeader className="border-b border-border/80 bg-muted/50 px-3.5 py-2 pt-2">
+          <CodeBlockTitle className="font-mono text-xs font-medium text-muted-foreground">
+            {filename}
+          </CodeBlockTitle>
+          <CodeBlockActions>
+            <CodeBlockCopyButton value={trimmed} />
+          </CodeBlockActions>
+        </CodeBlockHeader>
+      ) : (
+        <CodeBlockActions>
+          <CodeBlockCopyButton value={trimmed} />
+        </CodeBlockActions>
       )}
-    >
-      {(filename || language) && (
-        <div className="flex items-center justify-between border-b border-border bg-muted/60 px-3.5 py-2 text-xs text-muted-foreground">
-          <span className="font-mono font-medium text-foreground/90">
-            {filename ?? language}
-          </span>
-          <CopyButton value={trimmed} />
-        </div>
-      )}
-      {!filename && !language && (
-        <div className="absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-          <CopyButton value={trimmed} className="bg-background/80 backdrop-blur-xs" />
-        </div>
-      )}
-      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-foreground">
-        <code>{trimmed}</code>
-      </pre>
-    </div>
+      <CodeBlockContent
+        lineNumbers={lineNumbers}
+        className={cn("text-[13px] leading-relaxed", maxHeightClassName)}
+      >
+        {lines.map((line, index) => (
+          <CodeBlockLine key={index}>{line}</CodeBlockLine>
+        ))}
+      </CodeBlockContent>
+    </CodeBlock>
   )
 }
 
@@ -99,26 +78,24 @@ export function PackageManagerCommand({
   const [manager, setManager] = React.useState<PkgManager>("npm")
   const active = PKG_MANAGERS.find((m) => m.id === manager)!
   const fullCommand = `${active.prefix} ${command}`
+  const lines = useHighlightedCode(fullCommand, "bash")
 
   return (
-    <div
-      className={cn(
-        "my-4 overflow-hidden rounded-lg border border-border bg-muted/40",
-        className
-      )}
-    >
-      <div className="flex items-center justify-between border-b border-border bg-muted/60 px-3 py-1.5">
+    <CodeBlock className={cn("my-4 bg-muted/30 dark:bg-muted/20", className)}>
+      <CodeBlockHeader className="justify-between border-b border-border/80 bg-muted/50 px-3 py-1.5 pt-1.5">
         <div className="flex items-center gap-1">
-          <Terminal className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
+          <span className="mr-1.5 flex h-5 w-5 items-center justify-center rounded bg-foreground/10 text-foreground">
+            <Terminal className="h-3 w-3" />
+          </span>
           {PKG_MANAGERS.map((m) => (
             <button
               key={m.id}
               type="button"
               onClick={() => setManager(m.id)}
               className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                "rounded-md px-2 py-0.5 font-mono text-xs font-medium transition-colors",
                 manager === m.id
-                  ? "bg-background text-foreground shadow-xs"
+                  ? "bg-background text-foreground shadow-xs ring-1 ring-border"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -126,40 +103,46 @@ export function PackageManagerCommand({
             </button>
           ))}
         </div>
-        <CopyButton value={fullCommand} />
-      </div>
-      <pre className="overflow-x-auto px-4 py-3.5 font-mono text-[13px] text-foreground">
-        <code>{fullCommand}</code>
-      </pre>
-    </div>
+        <CodeBlockCopyButton value={fullCommand} />
+      </CodeBlockHeader>
+      <CodeBlockContent lineNumbers={false} className="py-3 text-[13px]">
+        {lines.map((line, index) => (
+          <CodeBlockLine key={index}>{line}</CodeBlockLine>
+        ))}
+      </CodeBlockContent>
+    </CodeBlock>
   )
 }
 
 export function ComponentPreview({
   preview,
   code,
-  filename,
+  filename = "example.tsx",
+  language = "tsx",
   className,
+  stageClassName,
 }: {
   preview: React.ReactNode
   code: string
   filename?: string
+  language?: string
   className?: string
+  stageClassName?: string
 }) {
   const [tab, setTab] = React.useState<"preview" | "code">("preview")
 
   return (
     <div className={cn("my-5", className)}>
-      <div className="mb-2.5 flex items-center justify-between">
-        <div className="inline-flex rounded-lg border border-border bg-muted/50 p-0.5">
+      <div className="mb-3 flex items-center justify-between border-b border-border">
+        <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={() => setTab("preview")}
             className={cn(
-              "rounded-md px-3 py-1 text-xs font-medium transition-colors",
+              "-mb-px border-b-2 pb-2 text-sm font-medium transition-colors",
               tab === "preview"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
+                ? "border-foreground text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
             Preview
@@ -168,24 +151,34 @@ export function ComponentPreview({
             type="button"
             onClick={() => setTab("code")}
             className={cn(
-              "rounded-md px-3 py-1 text-xs font-medium transition-colors",
+              "-mb-px border-b-2 pb-2 text-sm font-medium transition-colors",
               tab === "code"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
+                ? "border-foreground text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
             Code
           </button>
         </div>
-        {tab === "code" && <CopyButton value={code.trim()} />}
       </div>
 
       {tab === "preview" ? (
-        <div className="overflow-hidden rounded-xl border border-border bg-background p-4 sm:p-6">
+        <div
+          className={cn(
+            "docs-stage-grid overflow-hidden rounded-xl border border-border bg-background p-4 sm:p-6",
+            stageClassName
+          )}
+        >
           {preview}
         </div>
       ) : (
-        <CodeSnippet code={code} filename={filename} className="my-0" />
+        <CodeSnippet
+          code={code}
+          filename={filename}
+          language={language}
+          maxHeightClassName="max-h-[460px] overflow-y-auto"
+          className="my-0"
+        />
       )}
     </div>
   )
@@ -202,12 +195,12 @@ export function InstallTabs({
 
   return (
     <div className="my-4">
-      <div className="mb-3 flex border-b border-border">
+      <div className="mb-4 flex items-center gap-4 border-b border-border">
         <button
           type="button"
           onClick={() => setMode("cli")}
           className={cn(
-            "-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors",
+            "-mb-px border-b-2 pb-2 text-sm font-medium transition-colors",
             mode === "cli"
               ? "border-foreground text-foreground"
               : "border-transparent text-muted-foreground hover:text-foreground"
@@ -219,7 +212,7 @@ export function InstallTabs({
           type="button"
           onClick={() => setMode("manual")}
           className={cn(
-            "-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors",
+            "-mb-px border-b-2 pb-2 text-sm font-medium transition-colors",
             mode === "manual"
               ? "border-foreground text-foreground"
               : "border-transparent text-muted-foreground hover:text-foreground"
@@ -229,6 +222,31 @@ export function InstallTabs({
         </button>
       </div>
       {mode === "cli" ? cliContent : manualContent}
+    </div>
+  )
+}
+
+export function Steps({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="ml-3.5 border-l border-border pl-7 [counter-reset:step]">
+      {children}
+    </div>
+  )
+}
+
+export function Step({
+  title,
+  children,
+}: {
+  title: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="relative pb-7 last:pb-0 [counter-increment:step] before:absolute before:-left-[calc(1.75rem+0.875rem)] before:top-0 before:flex before:h-7 before:w-7 before:items-center before:justify-center before:rounded-full before:border before:border-border before:bg-muted before:font-mono before:text-xs before:font-semibold before:text-foreground before:content-[counter(step)]">
+      <h3 className="mb-2 text-sm font-semibold tracking-tight text-foreground">
+        {title}
+      </h3>
+      <div className="text-sm text-muted-foreground">{children}</div>
     </div>
   )
 }

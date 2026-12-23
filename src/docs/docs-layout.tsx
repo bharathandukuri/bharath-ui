@@ -1,8 +1,8 @@
 import * as React from "react"
 import {
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
   FileCode2,
   Menu,
   Moon,
@@ -32,6 +32,8 @@ import {
   type DocRoute,
 } from "./docs-data"
 
+const LIVE_APP_URL = "https://markdown-editor-taupe-one.vercel.app"
+
 export function DocsLayout({
   route,
   onNavigate,
@@ -44,6 +46,7 @@ export function DocsLayout({
   const { isDark, setTheme } = useTheme()
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
+  const [activeId, setActiveId] = React.useState<string>("")
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -56,13 +59,38 @@ export function DocsLayout({
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [])
 
+  const toc = TOC_BY_ROUTE[route] ?? []
+
+  // Track active heading in right TOC while scrolling
+  React.useEffect(() => {
+    if (toc.length === 0) return
+    setActiveId(toc[0].id)
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id)
+          }
+        }
+      },
+      { rootMargin: "-72px 0px -70% 0px", threshold: 0.1 }
+    )
+
+    for (const item of toc) {
+      const el = document.getElementById(item.id)
+      if (el) observer.observe(el)
+    }
+
+    return () => observer.disconnect()
+  }, [route, toc])
+
   const currentIdx = FLAT_NAV_ITEMS.findIndex((item) => item.href === route)
   const prevItem = currentIdx > 0 ? FLAT_NAV_ITEMS[currentIdx - 1] : null
   const nextItem =
     currentIdx >= 0 && currentIdx < FLAT_NAV_ITEMS.length - 1
       ? FLAT_NAV_ITEMS[currentIdx + 1]
       : null
-  const toc = TOC_BY_ROUTE[route] ?? []
 
   const navigateAndClose = (nextRoute: DocRoute) => {
     onNavigate(nextRoute)
@@ -71,17 +99,17 @@ export function DocsLayout({
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
+    <div className="relative flex min-h-screen flex-col bg-background text-foreground">
+      {/* Top Header (shadcn/ui style) */}
+      <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/95 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 lg:px-8">
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 md:hidden"
+                className="h-8 w-8 lg:hidden"
                 aria-label="Toggle navigation"
                 onClick={() => setMobileMenuOpen((v) => !v)}
               >
@@ -97,24 +125,32 @@ export function DocsLayout({
                 onClick={() => navigateAndClose("/docs")}
                 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
-                  B
-                </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                  aria-hidden="true"
+                >
+                  <path d="M20.5 7.5 16.5 3.5" />
+                  <path d="M19 16 8 5" />
+                  <path d="M13 20 4 11" />
+                </svg>
                 <span>bharath-ui</span>
               </button>
-              <Badge variant="outline" className="hidden text-[10px] sm:inline-flex">
-                registry
-              </Badge>
             </div>
 
-            <nav className="hidden items-center gap-5 text-sm md:flex">
+            <nav className="hidden items-center gap-1 text-sm lg:flex">
               <button
                 type="button"
                 onClick={() => navigateAndClose("/docs")}
                 className={cn(
-                  "transition-colors hover:text-foreground",
+                  "rounded-md px-2.5 py-1.5 font-medium transition-colors hover:text-foreground",
                   route === "/docs" || route === "/docs/installation"
-                    ? "font-medium text-foreground"
+                    ? "text-foreground"
                     : "text-muted-foreground"
                 )}
               >
@@ -124,9 +160,9 @@ export function DocsLayout({
                 type="button"
                 onClick={() => navigateAndClose("/docs/components/image-editor")}
                 className={cn(
-                  "transition-colors hover:text-foreground",
+                  "rounded-md px-2.5 py-1.5 font-medium transition-colors hover:text-foreground",
                   route.startsWith("/docs/components/")
-                    ? "font-medium text-foreground"
+                    ? "text-foreground"
                     : "text-muted-foreground"
                 )}
               >
@@ -136,28 +172,37 @@ export function DocsLayout({
                 type="button"
                 onClick={() => navigateAndClose("/docs/registry")}
                 className={cn(
-                  "transition-colors hover:text-foreground",
+                  "rounded-md px-2.5 py-1.5 font-medium transition-colors hover:text-foreground",
                   route === "/docs/registry"
-                    ? "font-medium text-foreground"
+                    ? "text-foreground"
                     : "text-muted-foreground"
                 )}
               >
                 Registry
               </button>
+              <a
+                href={LIVE_APP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Live App
+                <ArrowUpRight className="h-3.5 w-3.5 opacity-70" />
+              </a>
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex h-8 w-44 items-center justify-between rounded-md border border-border bg-muted/40 px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted sm:w-60"
+              className="flex h-8 w-40 items-center justify-between rounded-md border border-input bg-muted/40 px-2.5 text-xs text-muted-foreground shadow-2xs transition-colors hover:bg-muted sm:w-56 lg:w-64"
             >
               <span className="flex items-center gap-2 truncate">
                 <Search className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">Search docs...</span>
+                <span className="truncate">Search documentation...</span>
               </span>
-              <Kbd className="hidden sm:inline-flex">Ctrl K</Kbd>
+              <Kbd className="hidden bg-background sm:inline-flex">Ctrl K</Kbd>
             </button>
 
             <a
@@ -165,7 +210,7 @@ export function DocsLayout({
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub repository"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -197,11 +242,11 @@ export function DocsLayout({
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="border-b border-border bg-background px-4 py-4 md:hidden">
+        <div className="border-b border-border bg-background px-4 py-4 lg:hidden">
           <div className="space-y-5">
             {NAV_GROUPS.map((group) => (
-              <div key={group.title} className="space-y-1.5">
-                <div className="px-2 text-xs font-semibold text-foreground">
+              <div key={group.title} className="space-y-1">
+                <div className="px-2.5 text-xs font-medium text-muted-foreground">
                   {group.title}
                 </div>
                 {group.items.map((item) => (
@@ -210,15 +255,15 @@ export function DocsLayout({
                     type="button"
                     onClick={() => navigateAndClose(item.href)}
                     className={cn(
-                      "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm",
+                      "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-sm transition-colors",
                       route === item.href
-                        ? "bg-muted font-medium text-foreground"
+                        ? "bg-accent font-medium text-accent-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     <span>{item.title}</span>
                     {item.badge && (
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="secondary" className="text-[10px]">
                         {item.badge}
                       </Badge>
                     )}
@@ -230,14 +275,14 @@ export function DocsLayout({
         </div>
       )}
 
-      {/* Main 3-Column Layout */}
-      <div className="mx-auto flex max-w-[1400px] px-4 sm:px-6">
+      {/* Centered shadcn/ui 3-Column Container */}
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 items-start px-4 lg:px-8">
         {/* Left Sidebar */}
-        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-border py-7 pr-4 md:block">
+        <aside className="sticky top-14 hidden max-h-[calc(100vh-3.5rem)] w-56 shrink-0 overflow-y-auto py-8 pr-6 lg:block">
           <div className="space-y-6">
             {NAV_GROUPS.map((group) => (
               <div key={group.title} className="space-y-1">
-                <h4 className="px-2.5 pb-1 text-xs font-semibold text-foreground">
+                <h4 className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">
                   {group.title}
                 </h4>
                 {group.items.map((item) => {
@@ -248,20 +293,15 @@ export function DocsLayout({
                       type="button"
                       onClick={() => navigateAndClose(item.href)}
                       className={cn(
-                        "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[13px] transition-colors",
+                        "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-sm transition-colors",
                         active
-                          ? "bg-muted font-medium text-foreground"
-                          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                          ? "bg-accent font-medium text-accent-foreground"
+                          : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
                       )}
                     >
                       <span>{item.title}</span>
                       {item.badge && (
-                        <Badge
-                          variant="outline"
-                          className="h-4 px-1.5 text-[10px] font-normal"
-                        >
-                          {item.badge}
-                        </Badge>
+                        <span className="h-2 w-2 rounded-full bg-emerald-500/80" title={item.badge} />
                       )}
                     </button>
                   )
@@ -270,52 +310,57 @@ export function DocsLayout({
             ))}
 
             <div className="space-y-1 pt-2">
-              <h4 className="px-2.5 pb-1 text-xs font-semibold text-foreground">
-                Resources
+              <h4 className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">
+                Links
               </h4>
               <a
                 href="/r/registry.json"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+                className="flex items-center justify-between rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
               >
                 <span>registry.json</span>
-                <ExternalLink className="h-3 w-3" />
+                <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
+              </a>
+              <a
+                href={LIVE_APP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-between rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
+              >
+                <span>Markdown App</span>
+                <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
               </a>
               <a
                 href={GITHUB_APP_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+                className="flex items-center justify-between rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
               >
-                <span>Example App Repo</span>
-                <ExternalLink className="h-3 w-3" />
+                <span>App Source</span>
+                <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
               </a>
             </div>
           </div>
         </aside>
 
-        {/* Main Content */}
-        <main className="min-w-0 flex-1 py-8 md:px-10">
+        {/* Main Documentation Body */}
+        <main className="min-w-0 flex-1 py-8 lg:px-8">
           <div className="mx-auto max-w-3xl">
             {children}
 
-            {/* Footer Prev/Next */}
-            <div className="mt-14 flex items-center justify-between gap-4 border-t border-border pt-6">
+            {/* Minimal shadcn Prev/Next Links */}
+            <div className="mt-14 flex items-center justify-between border-t border-border/60 pt-6">
               {prevItem ? (
                 <Button
                   type="button"
-                  variant="outline"
-                  className="h-auto flex-col items-start gap-0.5 px-4 py-2.5 text-left"
+                  variant="ghost"
+                  size="sm"
+                  className="gap-1.5 text-muted-foreground hover:text-foreground"
                   onClick={() => navigateAndClose(prevItem.href)}
                 >
-                  <span className="flex items-center text-[11px] text-muted-foreground">
-                    <ChevronLeft className="mr-1 h-3 w-3" />
-                    Previous
-                  </span>
-                  <span className="text-sm font-medium text-foreground">
-                    {prevItem.title}
-                  </span>
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>{prevItem.title}</span>
                 </Button>
               ) : (
                 <div />
@@ -324,17 +369,13 @@ export function DocsLayout({
               {nextItem && (
                 <Button
                   type="button"
-                  variant="outline"
-                  className="h-auto flex-col items-end gap-0.5 px-4 py-2.5 text-right"
+                  variant="ghost"
+                  size="sm"
+                  className="gap-1.5 text-muted-foreground hover:text-foreground"
                   onClick={() => navigateAndClose(nextItem.href)}
                 >
-                  <span className="flex items-center text-[11px] text-muted-foreground">
-                    Next
-                    <ChevronRight className="ml-1 h-3 w-3" />
-                  </span>
-                  <span className="text-sm font-medium text-foreground">
-                    {nextItem.title}
-                  </span>
+                  <span>{nextItem.title}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               )}
             </div>
@@ -342,13 +383,11 @@ export function DocsLayout({
         </main>
 
         {/* Right Table of Contents */}
-        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-52 shrink-0 overflow-y-auto py-8 pl-4 xl:block">
+        <aside className="sticky top-14 hidden max-h-[calc(100vh-3.5rem)] w-52 shrink-0 overflow-y-auto py-8 pl-6 xl:block">
           {toc.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-xs font-semibold text-foreground">
-                On This Page
-              </p>
-              <ul className="space-y-1.5 text-xs">
+            <div className="space-y-2.5 text-xs">
+              <p className="font-medium text-foreground">On This Page</p>
+              <ul className="space-y-2">
                 {toc.map((entry) => (
                   <li
                     key={entry.id}
@@ -356,7 +395,13 @@ export function DocsLayout({
                   >
                     <a
                       href={`#${entry.id}`}
-                      className="block text-muted-foreground transition-colors hover:text-foreground"
+                      onClick={() => setActiveId(entry.id)}
+                      className={cn(
+                        "block transition-colors hover:text-foreground",
+                        activeId === entry.id
+                          ? "font-medium text-foreground"
+                          : "text-muted-foreground"
+                      )}
                     >
                       {entry.label}
                     </a>
@@ -368,6 +413,27 @@ export function DocsLayout({
         </aside>
       </div>
 
+      {/* Footer */}
+      <footer className="border-t border-border/60 py-6">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-xs text-muted-foreground sm:flex-row lg:px-8">
+          <p>
+            Built by{" "}
+            <a
+              href={GITHUB_REGISTRY_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-foreground underline underline-offset-4"
+            >
+              bharathandukuri
+            </a>
+            . Open-code registry powered by shadcn.
+          </p>
+          <p className="font-mono">
+            @bharath-ui · v1.0.0
+          </p>
+        </div>
+      </footer>
+
       {/* Command Search Palette */}
       <CommandDialog
         open={searchOpen}
@@ -375,9 +441,9 @@ export function DocsLayout({
         title="Search documentation"
         description="Jump to any guide, component, or registry endpoint."
       >
-        <CommandInput placeholder="Search documentation..." />
+        <CommandInput placeholder="Type a command or search..." />
         <CommandList>
-          <CommandEmpty>No matching pages found.</CommandEmpty>
+          <CommandEmpty>No results found.</CommandEmpty>
           {NAV_GROUPS.map((group) => (
             <CommandGroup key={group.title} heading={group.title}>
               {group.items.map((item) => (

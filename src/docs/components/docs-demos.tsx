@@ -17,43 +17,53 @@ import { MarkdownPreview } from "@/components/markdown-preview"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
+function createSampleCanvas(): HTMLCanvasElement | null {
+  if (typeof document === "undefined") return null
+  const canvas = document.createElement("canvas")
+  canvas.width = 960
+  canvas.height = 540
+  const ctx = canvas.getContext("2d")
+  if (!ctx) return null
+
+  const grad = ctx.createLinearGradient(0, 0, 960, 540)
+  grad.addColorStop(0, "#0f172a")
+  grad.addColorStop(0.5, "#0b7a75")
+  grad.addColorStop(1, "#0284c7")
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, 960, 540)
+
+  ctx.strokeStyle = "rgba(255,255,255,0.14)"
+  ctx.lineWidth = 1
+  for (let x = 0; x <= 960; x += 60) {
+    ctx.beginPath()
+    ctx.moveTo(x, 0)
+    ctx.lineTo(x, 540)
+    ctx.stroke()
+  }
+  for (let y = 0; y <= 540; y += 60) {
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(960, y)
+    ctx.stroke()
+  }
+
+  ctx.fillStyle = "rgba(255,255,255,0.92)"
+  ctx.font = "600 42px system-ui, sans-serif"
+  ctx.fillText("bharath-ui sample", 64, 240)
+  ctx.fillStyle = "rgba(255,255,255,0.75)"
+  ctx.font = "400 22px ui-monospace, monospace"
+  ctx.fillText("Drag handles, pick Custom W:H, rotate, or flip", 64, 290)
+  return canvas
+}
+
+function createSampleDataUrl(): string | null {
+  return createSampleCanvas()?.toDataURL("image/png") ?? null
+}
+
 function createSampleImageFile(name = "sample-landscape.png"): Promise<File | null> {
   return new Promise((resolve) => {
-    const canvas = document.createElement("canvas")
-    canvas.width = 960
-    canvas.height = 540
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return resolve(null)
-
-    const grad = ctx.createLinearGradient(0, 0, 960, 540)
-    grad.addColorStop(0, "#0f172a")
-    grad.addColorStop(0.5, "#0b7a75")
-    grad.addColorStop(1, "#0284c7")
-    ctx.fillStyle = grad
-    ctx.fillRect(0, 0, 960, 540)
-
-    ctx.strokeStyle = "rgba(255,255,255,0.14)"
-    ctx.lineWidth = 1
-    for (let x = 0; x <= 960; x += 60) {
-      ctx.beginPath()
-      ctx.moveTo(x, 0)
-      ctx.lineTo(x, 540)
-      ctx.stroke()
-    }
-    for (let y = 0; y <= 540; y += 60) {
-      ctx.beginPath()
-      ctx.moveTo(0, y)
-      ctx.lineTo(960, y)
-      ctx.stroke()
-    }
-
-    ctx.fillStyle = "rgba(255,255,255,0.92)"
-    ctx.font = "600 42px system-ui, sans-serif"
-    ctx.fillText("bharath-ui sample", 64, 240)
-    ctx.fillStyle = "rgba(255,255,255,0.75)"
-    ctx.font = "400 22px ui-monospace, monospace"
-    ctx.fillText("Drag handles, pick Custom W:H, rotate, or flip", 64, 290)
-
+    const canvas = createSampleCanvas()
+    if (!canvas) return resolve(null)
     canvas.toBlob((blob) => {
       if (!blob) return resolve(null)
       resolve(new File([blob], name, { type: "image/png" }))
@@ -68,15 +78,9 @@ export function ImageEditorStandaloneDemo({
   defaultAspect?: AspectPreset
   defaultCustomRatio?: { width: number; height: number }
 }) {
-  const [sampleFile, setSampleFile] = React.useState<File | null>(null)
+  const [sampleSrc] = React.useState<string | null>(() => createSampleDataUrl())
   const [result, setResult] = React.useState<ImageEditorResult | null>(null)
   const [resetKey, setResetKey] = React.useState(0)
-
-  React.useEffect(() => {
-    void createSampleImageFile().then((file) => {
-      if (file) setSampleFile(file)
-    })
-  }, [resetKey])
 
   return (
     <div className="space-y-4">
@@ -102,7 +106,8 @@ export function ImageEditorStandaloneDemo({
       <div className="overflow-hidden rounded-lg border border-border bg-card">
         <ImageEditor
           key={`${resetKey}-${defaultAspect}`}
-          initialFile={sampleFile}
+          initialSrc={sampleSrc}
+          initialAlt="bharath-ui sample"
           defaultAspect={defaultAspect}
           defaultCustomRatio={defaultCustomRatio}
           submitLabel="Export Output"

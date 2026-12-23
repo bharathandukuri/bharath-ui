@@ -19,8 +19,8 @@ export function DocsSectionHeading({
       className={cn(
         "scroll-mt-20 font-semibold tracking-tight text-foreground",
         as === "h2"
-          ? "mt-10 border-b border-border pb-2 text-xl"
-          : "mt-6 text-base",
+          ? "mt-10 border-b border-border/60 pb-2 text-xl"
+          : "mt-7 text-base",
         className
       )}
     >
@@ -36,7 +36,7 @@ export function PropsTable({ rows }: { rows: PropRow[] }) {
     <div className="my-4 overflow-x-auto rounded-lg border border-border">
       <table className="w-full border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-border bg-muted/50 text-xs font-medium text-muted-foreground">
+          <tr className="border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground">
             <th className="px-3.5 py-2.5">Prop</th>
             <th className="px-3.5 py-2.5">Type</th>
             <th className="px-3.5 py-2.5">Default</th>
@@ -45,17 +45,17 @@ export function PropsTable({ rows }: { rows: PropRow[] }) {
         </thead>
         <tbody className="divide-y divide-border">
           {rows.map((row) => (
-            <tr key={row.name} className="align-top hover:bg-muted/20">
+            <tr key={row.name} className="align-top transition-colors hover:bg-muted/20">
               <td className="px-3.5 py-2.5 font-mono text-xs font-medium whitespace-nowrap text-foreground">
-                {row.name}
+                <code>{row.name}</code>
                 {row.required && (
                   <span className="ml-1 text-destructive" title="Required">
                     *
                   </span>
                 )}
               </td>
-              <td className="px-3.5 py-2.5 font-mono text-xs text-primary">
-                {row.type}
+              <td className="px-3.5 py-2.5 font-mono text-[11px] text-foreground/85">
+                <code className="rounded bg-muted px-1.5 py-0.5">{row.type}</code>
               </td>
               <td className="px-3.5 py-2.5 font-mono text-xs whitespace-nowrap text-muted-foreground">
                 {row.defaultValue ?? "—"}

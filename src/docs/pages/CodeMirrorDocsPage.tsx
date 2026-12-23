@@ -31,7 +31,7 @@ export function SimpleEditor() {
 export function CodeMirrorDocsPage() {
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <span>Docs</span>
         <span>/</span>
         <span>Components</span>
@@ -39,7 +39,7 @@ export function CodeMirrorDocsPage() {
         <span className="text-foreground">CodeMirror Editor</span>
       </div>
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
         CodeMirror Editor
       </h1>
       <p className="mt-2 text-base text-muted-foreground">
@@ -52,6 +52,7 @@ export function CodeMirrorDocsPage() {
         preview={<CodeMirrorDemo />}
         code={DEMO_CODE}
         filename="simple-editor.tsx"
+        language="tsx"
       />
 
       <DocsSectionHeading id="installation">Installation</DocsSectionHeading>
@@ -63,7 +64,7 @@ export function CodeMirrorDocsPage() {
       />
 
       <DocsSectionHeading id="usage">Usage</DocsSectionHeading>
-      <CodeSnippet filename="simple-editor.tsx" code={DEMO_CODE} />
+      <CodeSnippet filename="simple-editor.tsx" language="tsx" code={DEMO_CODE} />
 
       <DocsSectionHeading id="theme-sync">
         Automatic Theme Sync

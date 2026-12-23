@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "bharath-registry",
-  "homepage": "https://shadcn-registry-omega.vercel.app",
+  "name": "bharath-ui",
+  "homepage": "https://bharath-ui.vercel.app",
   "items": [
     {
       "name": "image-editor",
@@ -83,7 +83,7 @@
         "spinner",
         "tooltip",
         "sonner",
-        "https://shadcn-registry-omega.vercel.app/r/image-editor.json"
+        "https://bharath-ui.vercel.app/r/image-editor.json"
       ],
       "files": [
         {
